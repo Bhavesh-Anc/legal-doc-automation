@@ -877,14 +877,14 @@ ADD-ON EXPENSES:
 Mandatory Add-Ons:
 ${formData.childcare_costs ? `- Childcare Costs: $${formData.childcare_costs}/month` : '- Childcare: To be addressed if applicable'}
 ${formData.health_insurance_premium ? `- Health Insurance Premium (children only): $${formData.health_insurance_premium}/month` : '- Health Insurance: To be addressed'}
-${formData.uninsured_medical ? `- Uninsured Medical/Dental Expenses: ${formData.uninsured_medical}` : '- Uninsured Medical: Typically split per percentage of incomes'}
+${formData.uninsured_medical ? `- Uninsured Medical/Dental Expenses: ${formData.uninsured_medical}` : '- Uninsured Medical: Proportional to adjusted net incomes (Fam. Code § 4061 default)'}
 
 Other Expenses:
 ${formData.educational_expenses ? `- Educational Expenses: ${formData.educational_expenses}` : ''}
 ${formData.travel_costs ? `- Travel Costs for Visitation: ${formData.travel_costs}` : ''}
 
 Support Calculation:
-${formData.guideline_support_amount ? `- Guideline Support Amount: $${formData.guideline_support_amount}/month` : '- Amount to be calculated per FC § 4055 formula'}
+${formData.guideline_support_amount ? `- Guideline Support Amount (from certified guideline software): ${formData.guideline_support_amount} per month` : '- Guideline Support Amount: NOT PROVIDED. Do not calculate it. Write "$__________ per month (to be determined by Judicial Council-certified guideline software)".'}
 ${formData.support_calculator_used ? `- Calculated using: ${formData.support_calculator_used}` : ''}
 
 Payment Details:
@@ -894,7 +894,8 @@ ${formData.payment_date ? `- Payment Due: ${formData.payment_date}` : '- Due: Fi
 CRITICAL LEGAL REQUIREMENTS:
 ══════════════════════════════════════
 1. **Mandatory Guideline Formula** (ABSOLUTELY MANDATORY):
-   ✓ MUST use California Family Code § 4055 statewide uniform guideline formula
+   ✓ NEVER compute the support amount yourself. Use ONLY the Guideline Support Amount given above, which comes from Judicial Council-certified software. If it is not provided, leave the amount blank as instructed above.
+   ✓ State that support is set under the California Family Code § 4055 statewide uniform guideline
    ✓ Formula: CS = K[HN - (H%)(TN)]
      where:
      • CS = child support amount
@@ -920,7 +921,7 @@ CRITICAL LEGAL REQUIREMENTS:
 4. **Mandatory Add-On Expenses** (FC § 4062):
    ✓ Childcare costs related to employment/training (divide per income percentage)
    ✓ Children's health insurance premiums (divide per income percentage)
-   ✓ Uninsured medical/dental expenses (typically 50/50 or per income percentage)
+   ✓ Uninsured health care costs: divided as stated in the case information. Since Sept. 1, 2024, Fam. Code § 4061 divides add-ons in proportion to the parents' adjusted net incomes unless a party requests or the court orders otherwise
    ✓ Educational expenses if agreed or ordered
 
 5. **Duration of Support** (MANDATORY):
@@ -934,7 +935,7 @@ CRITICAL LEGAL REQUIREMENTS:
    ✓ Payment due date (typically 1st of month)
    ✓ Payment method: Income Withholding Order (wage assignment), direct payment, or through DCSS
    ✓ Reference Income Withholding Order (Form FL-195) per FC § 5230
-   ✓ Include interest on arrears at 10% per annum (FC § 4052)
+   ✓ Include interest on unpaid support at the legal rate of 10% per annum (Code Civ. Proc. § 685.010)
 
 7. **Modification** (Required Statement):
    ✓ Support subject to modification upon change in circumstances
@@ -1036,7 +1037,7 @@ TONE EXAMPLES:
 ✗ WRONG: "Split medical bills 50/50."
 
 CALCULATION SPECIFICITY EXAMPLES:
-✓ CORRECT: "The Court finds Obligor's gross monthly income to be $6,500, consisting of $6,000 in wages and $500 in rental income. After allowable deductions of $1,300 for taxes, FICA, and mandatory retirement contributions, Obligor's net monthly disposable income is $5,200."
+✓ CORRECT: "As shown on the guideline calculation, Obligor's gross monthly income is $6,500 and net monthly disposable income is $5,200." (Only state net income if it was provided; never derive it yourself.)
 ✗ WRONG: "Dad makes about $6,500 gross, so around $5,200 net."
 
 OUTPUT INSTRUCTIONS:
@@ -1046,12 +1047,12 @@ Generate ONLY the child support order document text, ready to file or submit to 
 DO NOT INCLUDE:
 ✗ Explanatory notes or instructions
 ✗ Bracketed placeholders
-✗ Actual mathematical calculations if income data is missing - state "to be determined"
+✗ Any support calculation of your own. Use only the amount provided; if none is provided, leave it blank as instructed
 ✗ Legal advice
 ✗ "This is a draft" disclaimers
 
 DO INCLUDE:
-✓ Specific income amounts and calculations using provided data
+✓ The income figures and support amount exactly as provided (no recalculation)
 ✓ All required Family Code citations
 ✓ Complete payment terms and enforcement provisions
 ✓ Duration and termination language

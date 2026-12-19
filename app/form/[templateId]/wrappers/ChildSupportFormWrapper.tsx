@@ -14,16 +14,10 @@ import {
   currencySchema,
   optionalCurrencySchema,
   percentageSchema,
-  parseCurrency,
-  parsePercentage,
   validationHelpers,
   CALIFORNIA_COUNTIES,
 } from '@/lib/form-validations'
-import {
-  calculateChildSupport,
-  ChildSupportResult,
-  validateSupportInputs,
-} from '@/lib/ca-support-calculator'
+import { SUPPORT_CALCULATOR_LINKS } from '@/lib/support-resources'
 
 const childSupportSchema = z.object({
   paying_parent: z.string().min(2, 'Please enter paying parent\'s full name'),
@@ -105,7 +99,6 @@ export default function ChildSupportFormWrapper({ template }: ChildSupportFormWr
   const [showPreview, setShowPreview] = useState(false)
   const [showSignupModal, setShowSignupModal] = useState(false)
   const [previewData, setPreviewData] = useState<FormData | null>(null)
-  const [calculatedSupport, setCalculatedSupport] = useState<ChildSupportResult | null>(null)
 
   const {
     register,
@@ -118,7 +111,7 @@ export default function ChildSupportFormWrapper({ template }: ChildSupportFormWr
     defaultValues: {
       payment_method: 'Income Withholding Order (wage assignment)',
       payment_date: '1st day of each month',
-      uninsured_medical: 'Split 50/50',
+      uninsured_medical: 'Proportional to income',
     }
   })
 
@@ -145,55 +138,6 @@ export default function ChildSupportFormWrapper({ template }: ChildSupportFormWr
       }
     }
   }, [setValue])
-
-  // Real-time child support calculation
-  useEffect(() => {
-    const parent1Income = parseCurrency(watch('paying_parent_income'))
-    const parent2Income = parseCurrency(watch('receiving_parent_income'))
-    const parent1Deductions = parseCurrency(watch('paying_parent_deductions'))
-    const parent2Deductions = parseCurrency(watch('receiving_parent_deductions'))
-    const parent1Time = parsePercentage(watch('paying_parent_timeshare'))
-    const parent2Time = parsePercentage(watch('receiving_parent_timeshare'))
-    const numChildren = parseInt(watch('number_of_children') || '0')
-    const childcare = parseCurrency(watch('childcare_costs'))
-    const healthIns = parseCurrency(watch('health_insurance_premium'))
-
-    // Only calculate if we have minimum required data
-    if (parent1Income && parent2Income && parent1Time && parent2Time && numChildren > 0) {
-      const inputs = {
-        parent1GrossIncome: parent1Income,
-        parent1Deductions: parent1Deductions,
-        parent1Timeshare: parent1Time,
-        parent2GrossIncome: parent2Income,
-        parent2Deductions: parent2Deductions,
-        parent2Timeshare: parent2Time,
-        numberOfChildren: numChildren,
-        childcareCosts: childcare,
-        healthInsurancePremium: healthIns,
-        uninsuredMedicalCosts: 0,
-      }
-
-      const validation = validateSupportInputs(inputs)
-      if (validation.isValid) {
-        const result = calculateChildSupport(inputs)
-        setCalculatedSupport(result)
-        // Auto-fill the guideline support amount
-        setValue('guideline_support_amount', `$${result.monthlySupport}`)
-      } else {
-        setCalculatedSupport(null)
-      }
-    }
-  }, [
-    watch('paying_parent_income'),
-    watch('receiving_parent_income'),
-    watch('paying_parent_deductions'),
-    watch('receiving_parent_deductions'),
-    watch('paying_parent_timeshare'),
-    watch('receiving_parent_timeshare'),
-    watch('number_of_children'),
-    watch('childcare_costs'),
-    watch('health_insurance_premium'),
-  ])
 
   const onPreview = (data: FormData) => {
     setPreviewData(data)
@@ -463,7 +407,7 @@ export default function ChildSupportFormWrapper({ template }: ChildSupportFormWr
             <div>
               <FieldLabel
                 label="Uninsured Medical Expenses"
-                tooltip="How uninsured medical, dental, and orthodontic expenses will be divided. Common: 50/50 or proportional to income."
+                tooltip="How uninsured health care costs are divided. Since September 1, 2024, Family Code § 4061 divides them in proportion to the parents' adjusted net incomes unless a party asks for, or the court orders, a different split."
                 htmlFor="uninsured_medical"
               />
               <select
@@ -471,99 +415,40 @@ export default function ChildSupportFormWrapper({ template }: ChildSupportFormWr
                 {...register('uninsured_medical')}
                 className="w-full px-3 py-2 border border-gray-300 rounded"
               >
-                <option value="Split 50/50">Split 50/50</option>
-                <option value="Proportional to income">Proportional to income percentage</option>
+                <option value="Proportional to income">Proportional to net income (default since Sept. 1, 2024, Fam. Code § 4061)</option>
+                <option value="Split 50/50">Split 50/50 (by agreement or court order)</option>
                 <option value="Paying parent pays 100%">Paying parent pays 100%</option>
               </select>
             </div>
           </div>
         </div>
 
-        {/* Real-Time Support Calculator */}
-        {calculatedSupport && (
-          <div className="bg-gradient-to-br from-blue-50 to-green-50 border-2 border-blue-300 rounded-lg p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
-              </svg>
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">Calculated Monthly Support</h3>
-                <p className="text-sm text-gray-600">Based on California Family Code § 4055</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-6 mb-4">
-              <div className="text-center mb-6">
-                <div className="text-5xl font-bold text-blue-600 mb-2">
-                  ${calculatedSupport.monthlySupport.toLocaleString()}<span className="text-2xl text-gray-500">/month</span>
-                </div>
-                <p className="text-sm text-gray-600">
-                  {calculatedSupport.payingParent === 'parent1' ? 'Paying parent pays' : 'Receiving parent pays'} receiving parent
-                </p>
-              </div>
-
-              <div className="border-t pt-4 space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-700">Base Support:</span>
-                  <span className="font-semibold">${calculatedSupport.baseSupport.toLocaleString()}</span>
-                </div>
-                {calculatedSupport.breakdown.childcareAddOn > 0 && (
-                  <div className="flex justify-between text-green-700">
-                    <span>+ Childcare:</span>
-                    <span className="font-semibold">${calculatedSupport.breakdown.childcareAddOn.toLocaleString()}</span>
-                  </div>
-                )}
-                {calculatedSupport.breakdown.healthInsuranceAddOn > 0 && (
-                  <div className="flex justify-between text-green-700">
-                    <span>+ Health Insurance:</span>
-                    <span className="font-semibold">${calculatedSupport.breakdown.healthInsuranceAddOn.toLocaleString()}</span>
-                  </div>
-                )}
-                <div className="border-t pt-2 mt-2">
-                  <div className="grid grid-cols-2 gap-4 text-xs text-gray-600">
-                    <div>
-                      <div>Paying Parent Net: ${calculatedSupport.breakdown.parent1NetIncome.toLocaleString()}</div>
-                      <div>Receiving Parent Net: ${calculatedSupport.breakdown.parent2NetIncome.toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <div>Total Net Income: ${calculatedSupport.breakdown.totalNetIncome.toLocaleString()}</div>
-                      <div>Higher Earner: {calculatedSupport.breakdown.higherEarnerPercentage}% of total</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {calculatedSupport.warnings.length > 0 && (
-              <div className="space-y-2">
-                {calculatedSupport.warnings.map((warning, i) => (
-                  <div key={i} className="bg-amber-50 border border-amber-300 rounded p-3 text-sm text-amber-800">
-                    {warning}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="text-xs text-gray-500 mt-4 bg-white/50 rounded p-3">
-              <strong>Note:</strong> This is an estimated calculation. The actual court calculation may vary based on detailed tax calculations, other children being supported, and other factors. Use DissoMaster or consult an attorney for precise calculations.
-            </div>
-          </div>
-        )}
-
         {/* Support Calculation */}
         <div className="bg-white rounded-lg shadow p-6">
           <h2 className="text-xl font-semibold mb-4">Child Support Order</h2>
           <div className="space-y-4">
-            <div className="bg-blue-50 border border-blue-200 rounded p-4">
-              <p className="text-sm text-blue-900">
-                <strong>California Guideline Formula (FC § 4055):</strong> {calculatedSupport ? 'Support amount calculated above using the guideline formula.' : 'Fill in income and timeshare fields above to see real-time calculation.'}
+            <div className="bg-blue-50 border border-blue-200 rounded p-4 text-sm text-blue-900 space-y-2">
+              <p>
+                <strong>Guideline support (Family Code § 4055):</strong> this app does not
+                calculate child support. The guideline depends on tax calculations and
+                tables that change, so the amount must come from guideline software
+                certified by the Judicial Council of California.
               </p>
+              <ul className="list-disc pl-5 space-y-1">
+                {SUPPORT_CALCULATOR_LINKS.map((link) => (
+                  <li key={link.url}>
+                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="underline">
+                      {link.label}
+                    </a>{' '}
+                    <span className="text-blue-800">{link.note}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div>
               <FieldLabel
-                label="Guideline Support Amount (if calculated)"
-                tooltip="If you've calculated the guideline amount using DissoMaster or online calculator, enter it here. Otherwise, the court will calculate it."
+                label="Guideline Support Amount (from a certified calculator)"
+                tooltip="Enter the monthly amount from Judicial Council-certified guideline software, and keep the printout. Leave blank if it hasn't been calculated yet; the document will mark it as to be determined."
                 htmlFor="guideline_support_amount"
               />
               <Input id="guideline_support_amount" {...register('guideline_support_amount')} placeholder="$1,285/month" />
