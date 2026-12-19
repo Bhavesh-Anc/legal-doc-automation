@@ -1,7 +1,13 @@
 const { createClient } = require('@supabase/supabase-js')
 
-const supabaseUrl = 'https://svfjstczpuvnclvsmhks.supabase.co'
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2ZmpzdGN6cHV2bmNsdnNtaGtzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA4MTkzMDksImV4cCI6MjA3NjM5NTMwOX0.v0BjJJAK9GjmDTOWI5WxKitMsmubQCGwA8InhObzTVA'
+// Reads the project URL and anon key from the environment (e.g. .env.local)
+// instead of hardcoding them. Run: node -r dotenv/config test-db-insert.js dotenv_config_path=.env.local
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+if (!supabaseUrl || !supabaseKey) {
+  console.error('Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY first.')
+  process.exit(1)
+}
 
 const supabase = createClient(supabaseUrl, supabaseKey)
 
